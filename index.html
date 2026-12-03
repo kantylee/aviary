@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霓虹鸚鵡鳥舍 Neon Aviary · 跨屏互動生態</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305100c'/%3E%3Ccircle cx='34' cy='26' r='11' fill='none' stroke='%23fff176' stroke-width='4'/%3E%3Cpath d='M32 15 Q30 7 24 8' fill='none' stroke='%23fff176' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='37' cy='29' r='3.5' fill='%23ff5233'/%3E%3Cpath d='M44 25 Q51 26 49 32' fill='none' stroke='%23ffe39e' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/aviary.css" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>NEON AVIARY</h1>
+      <span id="conn-badge" class="badge">單機模式</span>
+      <button id="room-pill" class="room-pill" title="點擊複製手機配對連結">房號 ----</button>
+      <span id="status-badge" class="env-badge">☀️ 日間樹冠</span>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="顯示模式">
+        <button class="seg-btn active" data-mode="wide">寬屏全景</button>
+        <button class="seg-btn" data-mode="m5">M5 模擬</button>
+        <button class="seg-btn" data-mode="holo">全息鏡像</button>
+      </div>
+
+      <button id="btn-theme" class="action-btn">🌿 熱帶樹冠</button>
+      <button id="btn-night" class="action-btn">☀️ 日間</button>
+      <button id="btn-bell" class="action-btn bell-btn" title="連續節奏點擊可帶動全場蹦迪！">🔔 搖鈴節拍</button>
+      <button id="btn-mist" class="action-btn">💦 細霧洗澎澎</button>
+      <button id="btn-treat-type" class="action-btn">🌻 帶殼葵花籽</button>
+      <button id="btn-species" class="action-btn">🦜 鸚鵡種類</button>
+      <button id="btn-sound" class="action-btn">🔇 音效：關</button>
+      <button id="btn-inline-jar" class="action-btn">🌰 內嵌 3D 道具箱</button>
+      <button id="btn-qr" class="action-btn primary">📱 手機配對</button>
+    </div>
+  </header>
+
+  <main id="stage-wrap" class="stage-wrap mode-wide">
+    <div id="m5-bezel" class="m5-bezel">
+      <canvas id="aviary-canvas"></canvas>
+      <div class="holo-guide">全息倒像模式：放上透明壓克力三角錐即可看到懸浮霓虹鸚鵡</div>
+    </div>
+
+    <!-- 🦜 9 種鸚鵡管理浮動面板 -->
+    <aside id="species-panel" class="species-panel" aria-label="鸚鵡物種選擇">
+      <div class="panel-header">
+        <div>
+          <h3>🦜 鸚鵡鳥舍圖鑑與編組</h3>
+          <p>自由增減 9 種霓虹鸚鵡（最多 12 隻），即時飛進鳥舍互動</p>
+        </div>
+        <button id="btn-close-species" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="preset-bar">
+        <button class="preset-btn" data-preset="classic">🎭 人氣混養團</button>
+        <button class="preset-btn" data-preset="party">🪩 蹦迪派對</button>
+        <button class="preset-btn" data-preset="borb">💕 療癒毛球屋</button>
+        <button class="preset-btn" data-preset="giants">👑 霸氣大中鸚</button>
+      </div>
+
+      <div id="species-list" class="species-list"></div>
+    </aside>
+
+    <!-- 內嵌 3D 手機道具箱抽屜 -->
+    <aside id="inline-jar-drawer" class="inline-drawer" aria-label="內嵌 3D 鸚鵡道具箱">
+      <div class="drawer-header">
+        <span>🌰 3D 養鳥道具箱（即時連動）</span>
+        <button id="btn-close-drawer" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <iframe id="inline-jar-iframe" title="3D 鸚鵡道具箱"></iframe>
+    </aside>
+  </main>
+
+  <footer class="hud-bottom">
+    <span id="stats-line">60 FPS · 鸚鵡 6 · 零食 0 · 嗑食 0</span>
+    <span class="tip">點鳥舍灑零食 · 滑鼠在鳥頭輕掃可撓頭變毛球 · 連點頂部銅鈴或按空白鍵帶動蹦迪！</span>
+  </footer>
+
+  <!-- QR Code 配對彈窗 -->
+  <div id="qr-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="qr-title">📱 手機掃碼開啟 3D 養鳥道具箱</h2>
+        <button id="btn-close-qr" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="qr-room-row">
+        <span>目前鳥舍房號</span>
+        <strong id="qr-room-code">----</strong>
+        <button id="btn-new-room" class="mini-btn">換新房號</button>
+      </div>
+
+      <div class="qr-box">
+        <canvas id="qr-canvas" width="220" height="220"></canvas>
+      </div>
+
+      <div class="qr-url-row">
+        <p id="qr-url-text" class="qr-url"></p>
+        <button id="btn-copy-url" class="mini-btn">複製連結</button>
+      </div>
+
+      <p id="qr-hint" class="qr-hint"></p>
+
+      <div class="modal-actions">
+        <button id="btn-qr-mode" class="action-btn">切換 HTTPS / HTTP</button>
+        <a id="link-open-jar" class="action-btn primary" href="./jar.html" target="_blank" rel="noopener">新分頁開 3D 道具箱</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./src/aviary/main.js"></script>
+</body>
+</html>
