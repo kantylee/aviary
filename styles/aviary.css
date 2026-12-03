@@ -78,11 +78,16 @@ body {
 .env-badge {
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
   padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid rgba(94, 255, 160, 0.32);
   background: rgba(94, 255, 160, 0.08);
   color: #b8ffda;
+  width: 132px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .room-pill {
@@ -141,9 +146,17 @@ body {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  transition: all 0.16s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
+#btn-theme { width: 102px; }
+#btn-night { width: 102px; }
+#btn-bell { width: 102px; }
+#btn-treat-type { width: 118px; }
+#btn-sound { width: 98px; }
 .action-btn:hover {
   border-color: var(--accent);
   box-shadow: 0 0 12px rgba(255, 224, 115, 0.28);
@@ -159,8 +172,9 @@ body {
   color: #fff3b0;
 }
 .action-btn.bell-btn.ringing {
-  transform: scale(0.94);
-  box-shadow: 0 0 18px rgba(255, 213, 79, 0.65);
+  background: rgba(255, 213, 79, 0.32);
+  border-color: #fff099;
+  box-shadow: 0 0 18px rgba(255, 213, 79, 0.7);
 }
 .action-btn.night-on {
   border-color: #9ec8ff;
