@@ -1,4 +1,4 @@
-// Neon Aviary 共用常數與鳥類食譜／色盤設定
+// Aviary 共用常數與鳥類食譜／色盤設定
 
 export const AVIARY_CONFIG = {
   refWidth: 640,
@@ -9,7 +9,7 @@ export const AVIARY_CONFIG = {
   floorHeight: 46,
 };
 
-export const NEON_PALETTE = {
+export const GLOW_PALETTE = {
   bgRainforestTop: '#030d0b',
   bgRainforestBot: '#071a14',
   bgOutbackTop: '#140905',

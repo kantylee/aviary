@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>霓虹鸚鵡鳥舍 Neon Aviary · 跨屏互動生態</title>
+  <title>鸚鵡鳥舍 Aviary · 跨屏互動生態</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305100c'/%3E%3Ccircle cx='34' cy='26' r='11' fill='none' stroke='%23fff176' stroke-width='4'/%3E%3Cpath d='M32 15 Q30 7 24 8' fill='none' stroke='%23fff176' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='37' cy='29' r='3.5' fill='%23ff5233'/%3E%3Cpath d='M44 25 Q51 26 49 32' fill='none' stroke='%23ffe39e' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles/aviary.css" />
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -12,7 +12,7 @@
   <header class="hud-top">
     <div class="brand">
       <span class="dot"></span>
-      <h1>NEON AVIARY</h1>
+      <h1>AVIARY</h1>
       <span id="conn-badge" class="badge">單機模式</span>
       <button id="room-pill" class="room-pill" title="點擊複製手機配對連結">房號 ----</button>
       <span id="status-badge" class="env-badge">☀️ 日間樹冠</span>
@@ -34,13 +34,14 @@
       <button id="btn-sound" class="action-btn">🔇 音效：關</button>
       <button id="btn-inline-jar" class="action-btn">🌰 內嵌 3D 道具箱</button>
       <button id="btn-qr" class="action-btn primary">📱 手機配對</button>
+      <button id="btn-lang" class="action-btn lang-btn" data-no-i18n="1" title="Switch Language">🌐 EN</button>
     </div>
   </header>
 
   <main id="stage-wrap" class="stage-wrap mode-wide">
     <div id="m5-bezel" class="m5-bezel">
       <canvas id="aviary-canvas"></canvas>
-      <div class="holo-guide">全息倒像模式：放上透明壓克力三角錐即可看到懸浮霓虹鸚鵡</div>
+      <div class="holo-guide">全息倒像模式：放上透明壓克力三角錐即可看到懸浮流光鸚鵡</div>
     </div>
 
     <!-- 🦜 9 種鸚鵡管理浮動面板 -->
@@ -48,7 +49,7 @@
       <div class="panel-header">
         <div>
           <h3>🦜 鸚鵡鳥舍圖鑑與編組</h3>
-          <p>自由增減 9 種霓虹鸚鵡（最多 12 隻），即時飛進鳥舍互動</p>
+          <p>自由增減 9 種流光鸚鵡（最多 12 隻），即時飛進鳥舍互動</p>
         </div>
         <button id="btn-close-species" class="icon-btn" aria-label="關閉">✕</button>
       </div>

@@ -2,6 +2,7 @@
 // 4 大養鳥互動：🌰 3D 堅果種子罐 / 🔔 逗鳥銅鈴 & BPM 節拍派對 / 🪶 撓頭摸摸板 / 💦 細霧洗澎澎
 
 import { JAR_CONFIG, TREAT_TYPES } from '../shared/config.js';
+import { initI18n } from '../shared/i18n.js';
 import { AviaryLink } from '../shared/link.js';
 import { MSG_TYPE, getOrCreateRoomCode, sanitizeRoomCode } from '../shared/protocol.js';
 import { TreatJarPhysics } from './jar-physics.js';
@@ -245,3 +246,5 @@ function loop(now) {
 }
 
 requestAnimationFrame(loop);
+
+initI18n();

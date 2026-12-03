@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "neon-aviary",
+  "name": "aviary",
   "main": "worker/index.js",
   "compatibility_date": "2026-03-01",
   "observability": {

@@ -1,11 +1,11 @@
-// 霓虹鸚鵡鳥舍立體棲地：
-// - 純淨雙主題：🌿 熱帶樹冠 (canopy) 與 🌅 澳洲晨曦 (outback)（無霓虹招牌）
+// 鸚鵡鳥舍立體棲地：
+// - 純淨雙主題：🌿 熱帶樹冠 (canopy) 與 🌅 澳洲晨曦 (outback)（純淨無招牌）
 // - ☀️ 日間 / 🌙 夜間眠木光線切換
 // - 多層曲線天然棲木 ＋ 真實單擺物理「盪鞦韆」＋ 頂部發光「逗鳥銅鈴」
 // - 地面鮮水浴盆（洗澎澎水波）、食碗、細霧花灑、S 型緩降發光羽毛與撓頭羽毛光暈
 
-import { AVIARY_CONFIG, NEON_PALETTE } from '../shared/config.js';
-import { neonCircle, neonDot, neonLine, neonStroke } from './neon-draw.js';
+import { AVIARY_CONFIG, GLOW_PALETTE } from '../shared/config.js';
+import { glowCircle, glowDot, glowLine, glowStroke } from './glow-draw.js';
 
 export class AviaryHabitat {
   constructor() {
@@ -378,14 +378,14 @@ export class AviaryHabitat {
     } else {
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       if (this.nightMix > 0.5) {
-        grad.addColorStop(0, NEON_PALETTE.bgNightTop);
-        grad.addColorStop(1, NEON_PALETTE.bgNightBot);
+        grad.addColorStop(0, GLOW_PALETTE.bgNightTop);
+        grad.addColorStop(1, GLOW_PALETTE.bgNightBot);
       } else if (isOutback) {
-        grad.addColorStop(0, NEON_PALETTE.bgOutbackTop);
-        grad.addColorStop(1, NEON_PALETTE.bgOutbackBot);
+        grad.addColorStop(0, GLOW_PALETTE.bgOutbackTop);
+        grad.addColorStop(1, GLOW_PALETTE.bgOutbackBot);
       } else {
-        grad.addColorStop(0, NEON_PALETTE.bgRainforestTop);
-        grad.addColorStop(1, NEON_PALETTE.bgRainforestBot);
+        grad.addColorStop(0, GLOW_PALETTE.bgRainforestTop);
+        grad.addColorStop(1, GLOW_PALETTE.bgRainforestBot);
       }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
@@ -423,7 +423,7 @@ export class AviaryHabitat {
       ctx.arc(mx, my, 92, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 0.8 * this.nightMix;
-      neonStroke(ctx, '#b8dcff', '#5e9cff', 1.8, 10, () => {
+      glowStroke(ctx, '#b8dcff', '#5e9cff', 1.8, 10, () => {
         ctx.arc(mx, my, 16, 0.4, Math.PI * 1.75);
       });
     }
@@ -450,7 +450,7 @@ export class AviaryHabitat {
       ctx.globalAlpha = 0.34 * (1 - this.nightMix * 0.45);
       ctx.translate(lf.x, lf.y);
       ctx.rotate(lf.angle + sway);
-      neonStroke(ctx, leafCore, leafGlow, 1.3, 6, () => {
+      glowStroke(ctx, leafCore, leafGlow, 1.3, 6, () => {
         ctx.moveTo(0, 0);
         ctx.quadraticCurveTo(lf.len * 0.4, -lf.len * 0.25, lf.len, 0);
         ctx.quadraticCurveTo(lf.len * 0.4, lf.len * 0.25, 0, 0);
@@ -463,26 +463,26 @@ export class AviaryHabitat {
       const a = 0.25 + 0.35 * Math.sin(timeSec * 1.8 + m.phase);
       ctx.save();
       ctx.globalAlpha = a;
-      neonDot(ctx, m.x, m.y, m.r, isOutback ? '#ffd280' : '#8cffc1', isOutback ? '#ff9900' : '#1aff80', 6);
+      glowDot(ctx, m.x, m.y, m.r, isOutback ? '#ffd280' : '#8cffc1', isOutback ? '#ff9900' : '#1aff80', 6);
       ctx.restore();
     }
 
     // 鳥舍頂框
-    neonLine(ctx, 10, AVIARY_CONFIG.roofY, w - 10, AVIARY_CONFIG.roofY,
+    glowLine(ctx, 10, AVIARY_CONFIG.roofY, w - 10, AVIARY_CONFIG.roofY,
       isOutback ? '#ffc978' : '#72ffb0', isOutback ? '#cc6600' : '#10a352', 2, 10);
 
     // 繪製 5 根天然棲木
     const perchCore = isOutback ? '#e8b478' : '#c99d6b';
     const perchGlow = isOutback ? '#8f4d14' : '#5e4320';
     for (const p of this.perches) {
-      neonStroke(ctx, perchCore, perchGlow, p.thick * 0.65, 9, () => {
+      glowStroke(ctx, perchCore, perchGlow, p.thick * 0.65, 9, () => {
         ctx.moveTo(p.p0.x, p.p0.y);
         ctx.quadraticCurveTo(p.p1.x, p.p1.y, p.p2.x, p.p2.y);
       });
       // 高光細線讓棲木有圓柱立體感
       ctx.save();
       ctx.globalAlpha = 0.42;
-      neonStroke(ctx, '#fff0d4', perchCore, 1.2, 4, () => {
+      glowStroke(ctx, '#fff0d4', perchCore, 1.2, 4, () => {
         ctx.moveTo(p.p0.x, p.p0.y - 2);
         ctx.quadraticCurveTo(p.p1.x, p.p1.y - 2, p.p2.x, p.p2.y - 2);
       });
@@ -496,7 +496,7 @@ export class AviaryHabitat {
     this._drawBell(ctx);
 
     // 鳥舍底盤線與鋪料微紋
-    neonLine(ctx, 10, fY + 4, w - 10, fY + 4,
+    glowLine(ctx, 10, fY + 4, w - 10, fY + 4,
       isOutback ? '#e6a86a' : '#52d692', isOutback ? '#994d00' : '#0d6638', 1.8, 8);
 
     // 左下：鮮水浴盆（洗澎澎用）
@@ -513,23 +513,23 @@ export class AviaryHabitat {
     const topR = s.anchorX + s.barWidth * 0.24;
 
     // 兩根金屬細鏈／麻繩
-    neonLine(ctx, topL, s.anchorY, leftPt.x, leftPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
-    neonLine(ctx, topR, s.anchorY, rightPt.x, rightPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
+    glowLine(ctx, topL, s.anchorY, leftPt.x, leftPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
+    glowLine(ctx, topR, s.anchorY, rightPt.x, rightPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
 
     // 頂部掛環
-    neonCircle(ctx, topL, s.anchorY + 2, 3, '#ffe27a', '#ffae00', 1.4, 6);
-    neonCircle(ctx, topR, s.anchorY + 2, 3, '#ffe27a', '#ffae00', 1.4, 6);
+    glowCircle(ctx, topL, s.anchorY + 2, 3, '#ffe27a', '#ffae00', 1.4, 6);
+    glowCircle(ctx, topR, s.anchorY + 2, 3, '#ffe27a', '#ffae00', 1.4, 6);
 
     // 彩珠裝飾（掛繩兩側）
     const midLx = (topL + leftPt.x) * 0.5;
     const midLy = (s.anchorY + leftPt.y) * 0.5;
     const midRx = (topR + rightPt.x) * 0.5;
     const midRy = (s.anchorY + rightPt.y) * 0.5;
-    neonDot(ctx, midLx, midLy, 3.5, '#ff75c3', '#ff1f8f', 8);
-    neonDot(ctx, midRx, midRy, 3.5, '#66f2ff', '#00b7ff', 8);
+    glowDot(ctx, midLx, midLy, 3.5, '#ff75c3', '#ff1f8f', 8);
+    glowDot(ctx, midRx, midRy, 3.5, '#66f2ff', '#00b7ff', 8);
 
     // 鞦韆木橫桿
-    neonLine(ctx, leftPt.x, leftPt.y + 3, rightPt.x, rightPt.y + 3, '#ffd980', '#c97b18', 5.2, 12);
+    glowLine(ctx, leftPt.x, leftPt.y + 3, rightPt.x, rightPt.y + 3, '#ffd980', '#c97b18', 5.2, 12);
   }
 
   _drawBell(ctx) {
@@ -537,28 +537,28 @@ export class AviaryHabitat {
     const bx = b.x + Math.sin(b.angle) * b.ropeLen;
     const by = b.anchorY + Math.cos(b.angle) * b.ropeLen;
 
-    neonLine(ctx, b.x, b.anchorY, bx, by, '#ffe89e', '#c78c00', 1.6, 6);
+    glowLine(ctx, b.x, b.anchorY, bx, by, '#ffe89e', '#c78c00', 1.6, 6);
 
     ctx.save();
     ctx.translate(bx, by);
     ctx.rotate(-b.angle * 1.15);
     const glow = 10 + b.glow * 18;
     const core = b.glow > 0.2 ? '#fff8b8' : '#ffd54f';
-    neonStroke(ctx, core, '#ff9800', 2.0, glow, () => {
+    glowStroke(ctx, core, '#ff9800', 2.0, glow, () => {
       ctx.moveTo(-10, 14);
       ctx.quadraticCurveTo(-9, 0, 0, -2);
       ctx.quadraticCurveTo(9, 0, 10, 14);
       ctx.closePath();
     });
     // 鈴舌
-    neonDot(ctx, Math.sin(b.angle * 2) * 3, 16, 2.8, '#fff7cc', '#ffae00', 8);
+    glowDot(ctx, Math.sin(b.angle * 2) * 3, 16, 2.8, '#fff7cc', '#ffae00', 8);
     ctx.restore();
   }
 
   _drawBathDish(ctx, timeSec) {
     const d = this.bathDish;
     // 淺盆外框
-    neonStroke(ctx, '#66f0ff', '#0099cc', 2.0, 10, () => {
+    glowStroke(ctx, '#66f0ff', '#0099cc', 2.0, 10, () => {
       ctx.ellipse(d.x, d.y + 2, d.rx, 9, 0, 0, Math.PI * 2);
     });
     // 水面微光
@@ -570,13 +570,13 @@ export class AviaryHabitat {
     // 微波紋
     ctx.globalAlpha = 0.5;
     const shimmer = Math.sin(timeSec * 2.5) * 6;
-    neonLine(ctx, d.x - 16 + shimmer, d.y + 2, d.x + 12 + shimmer, d.y + 2, '#b8fbff', '#00d4ff', 1.1, 4);
+    glowLine(ctx, d.x - 16 + shimmer, d.y + 2, d.x + 12 + shimmer, d.y + 2, '#b8fbff', '#00d4ff', 1.1, 4);
     ctx.restore();
 
     for (const r of this.bathRipples) {
       ctx.save();
       ctx.globalAlpha = r.alpha;
-      neonStroke(ctx, '#a8fcff', '#00e1ff', 1.3, 6, () => {
+      glowStroke(ctx, '#a8fcff', '#00e1ff', 1.3, 6, () => {
         ctx.ellipse(r.x, r.y, r.r, r.r * 0.25, 0, 0, Math.PI * 2);
       });
       ctx.restore();
@@ -585,7 +585,7 @@ export class AviaryHabitat {
 
   _drawFoodDish(ctx) {
     const d = this.foodDish;
-    neonStroke(ctx, '#ffd280', '#b86814', 2.0, 8, () => {
+    glowStroke(ctx, '#ffd280', '#b86814', 2.0, 8, () => {
       ctx.ellipse(d.x, d.y + 2, d.rx, 8, 0, 0, Math.PI * 2);
     });
   }
@@ -599,7 +599,7 @@ export class AviaryHabitat {
       ctx.globalAlpha = fade;
       ctx.translate(f.x, f.y);
       ctx.rotate(tilt);
-      neonStroke(ctx, f.color, f.color, 1.3, 7, () => {
+      glowStroke(ctx, f.color, f.color, 1.3, 7, () => {
         ctx.moveTo(-7, 0);
         ctx.quadraticCurveTo(0, -4.5, 7, 0);
         ctx.quadraticCurveTo(0, 3.2, -7, 0);
@@ -611,7 +611,7 @@ export class AviaryHabitat {
     for (const m of this.mistDrops) {
       ctx.save();
       ctx.globalAlpha = Math.min(0.8, m.life * 0.7);
-      neonDot(ctx, m.x, m.y, m.r, '#b8fcff', '#00e5ff', 6);
+      glowDot(ctx, m.x, m.y, m.r, '#b8fcff', '#00e5ff', 6);
       ctx.restore();
     }
 
@@ -619,7 +619,7 @@ export class AviaryHabitat {
     for (const wv of this.bellWaves) {
       ctx.save();
       ctx.globalAlpha = wv.alpha * 0.7;
-      neonCircle(ctx, wv.x, wv.y, wv.r, '#ffe880', '#ffaa00', 1.6, 10);
+      glowCircle(ctx, wv.x, wv.y, wv.r, '#ffe880', '#ffaa00', 1.6, 10);
       ctx.restore();
     }
 
@@ -644,11 +644,11 @@ export class AviaryHabitat {
       ctx.save();
       ctx.globalAlpha = fade * 0.9;
       const r = 13 + Math.sin(timeSec * 12) * 2.5;
-      neonCircle(ctx, x, y, r, '#ffb8ec', '#ff47b8', 1.5, 12);
+      glowCircle(ctx, x, y, r, '#ffb8ec', '#ff47b8', 1.5, 12);
       // 小羽毛圖標線稿
       ctx.translate(x, y);
       ctx.rotate(-0.6 + Math.sin(timeSec * 14) * 0.18);
-      neonStroke(ctx, '#fff0fa', '#ff66cc', 1.6, 8, () => {
+      glowStroke(ctx, '#fff0fa', '#ff66cc', 1.6, 8, () => {
         ctx.moveTo(-7, 6);
         ctx.quadraticCurveTo(0, -6, 9, -8);
         ctx.quadraticCurveTo(4, 2, -7, 6);

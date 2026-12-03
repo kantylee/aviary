@@ -1,4 +1,4 @@
-// Cloudflare Worker + Durable Object (WebSocket Hibernation API) — Neon Aviary
+// Cloudflare Worker + Durable Object (WebSocket Hibernation API) — Aviary
 // 每個鳥舍房間對應獨立的 AviaryRoom Durable Object，支援多支手機即時倒堅果、搖鈴節拍、撓頭摸摸與細霧花灑
 
 import { DurableObject } from "cloudflare:workers";

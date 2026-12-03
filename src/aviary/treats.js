@@ -1,13 +1,13 @@
-// 鸚鵡 5 款專屬零食物理與霓虹線稿：
+// 鸚鵡 5 款專屬零食物理與發光線稿：
 // 🌻 帶殼葵花籽（咔嚓嗑殼）、🌾 金黃小米穗、🍎 鮮果切塊（爆汁）、🌰 帶殼核桃（單腳抓食）、🌽 甜玉米粒
 
 import { AVIARY_CONFIG, TREAT_TYPES } from '../shared/config.js';
-import { neonCircle, neonDot, neonLine, neonStroke } from './neon-draw.js';
+import { glowCircle, glowDot, glowLine, glowStroke } from './glow-draw.js';
 
 export class TreatSystem {
   constructor() {
     this.items = [];
-    this.debris = []; // 嗑開的瓜子殼、核桃碎片、霓虹果汁微粒
+    this.debris = []; // 嗑開的瓜子殼、核桃碎片、流光果汁微粒
   }
 
   spawn(x, count = 1, treatId = 'sunflower', habitat = null) {
@@ -150,16 +150,16 @@ export class TreatSystem {
       if (d.kind === 'hull') {
         ctx.translate(d.x, d.y);
         ctx.rotate(d.rot);
-        neonStroke(ctx, d.core, d.glow, 1.2, 4, () => {
+        glowStroke(ctx, d.core, d.glow, 1.2, 4, () => {
           ctx.arc(0, 0, d.size, 0.2, Math.PI * 0.95);
         });
       } else {
-        neonDot(ctx, d.x, d.y, d.size, d.core, d.glow, 6);
+        glowDot(ctx, d.x, d.y, d.size, d.core, d.glow, 6);
       }
       ctx.restore();
     }
 
-    // 5 款零食霓虹線稿
+    // 5 款零食發光線稿
     for (const it of this.items) {
       const { spec } = it;
       ctx.save();
@@ -168,20 +168,20 @@ export class TreatSystem {
 
       if (spec.id === 'sunflower') {
         // 帶條紋水滴狀葵花籽
-        neonStroke(ctx, spec.core, spec.glow, 1.5, 8, () => {
+        glowStroke(ctx, spec.core, spec.glow, 1.5, 8, () => {
           ctx.moveTo(0, -5);
           ctx.quadraticCurveTo(4, 0, 0, 5);
           ctx.quadraticCurveTo(-4, 0, 0, -5);
         });
-        neonLine(ctx, 0, -3.5, 0, 3.5, '#ffffff', spec.glow, 0.9, 4);
+        glowLine(ctx, 0, -3.5, 0, 3.5, '#ffffff', spec.glow, 0.9, 4);
       } else if (spec.id === 'millet') {
         // 三粒成串小米穗
-        neonDot(ctx, -2.5, 1.5, 2.0, spec.core, spec.glow, 7);
-        neonDot(ctx, 2.5, 1.5, 2.0, spec.core, spec.glow, 7);
-        neonDot(ctx, 0, -2.2, 2.2, '#fff5b3', spec.glow, 8);
+        glowDot(ctx, -2.5, 1.5, 2.0, spec.core, spec.glow, 7);
+        glowDot(ctx, 2.5, 1.5, 2.0, spec.core, spec.glow, 7);
+        glowDot(ctx, 0, -2.2, 2.2, '#fff5b3', spec.glow, 8);
       } else if (spec.id === 'fruit') {
         // 切塊鮮果三角丁
-        neonStroke(ctx, spec.core, spec.glow, 1.8, 10, () => {
+        glowStroke(ctx, spec.core, spec.glow, 1.8, 10, () => {
           ctx.moveTo(0, -5.2);
           ctx.lineTo(5.2, 4.2);
           ctx.lineTo(-5.2, 4.2);
@@ -189,11 +189,11 @@ export class TreatSystem {
         });
       } else if (spec.id === 'walnut') {
         // 帶殼圓核桃（中縫線）
-        neonCircle(ctx, 0, 0, 5.8, spec.core, spec.glow, 1.9, 10);
-        neonLine(ctx, -4.8, 0, 4.8, 0, '#fff0cc', spec.glow, 1.2, 5);
+        glowCircle(ctx, 0, 0, 5.8, spec.core, spec.glow, 1.9, 10);
+        glowLine(ctx, -4.8, 0, 4.8, 0, '#fff0cc', spec.glow, 1.2, 5);
       } else {
         // 甜玉米粒（飽滿圓梯形）
-        neonStroke(ctx, spec.core, spec.glow, 1.7, 9, () => {
+        glowStroke(ctx, spec.core, spec.glow, 1.7, 9, () => {
           ctx.moveTo(-3.5, -3.5);
           ctx.lineTo(3.5, -3.5);
           ctx.quadraticCurveTo(4.5, 3.5, 0, 4.8);

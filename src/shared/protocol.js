@@ -1,4 +1,4 @@
-// Neon Aviary 跨裝置通訊協議與房號工具
+// Aviary 跨裝置通訊協議與房號工具
 
 export const MSG_TYPE = {
   FEED: 'feed',         // 倒出堅果／種子／鮮果 ({ count, angleDeg, treatType })
@@ -29,16 +29,16 @@ export function getOrCreateRoomCode(role) {
   const params = new URLSearchParams(window.location.search);
   const fromUrl = sanitizeRoomCode(params.get('room'));
   if (fromUrl) {
-    try { sessionStorage.setItem('neon-aviary-room', fromUrl); } catch {}
+    try { sessionStorage.setItem('aviary-room', fromUrl); } catch {}
     return fromUrl;
   }
 
   if (role === 'tank') {
     let saved = '';
-    try { saved = sanitizeRoomCode(sessionStorage.getItem('neon-aviary-room')); } catch {}
+    try { saved = sanitizeRoomCode(sessionStorage.getItem('aviary-room')); } catch {}
     const code = saved || generateRoomCode(4);
     try {
-      sessionStorage.setItem('neon-aviary-room', code);
+      sessionStorage.setItem('aviary-room', code);
       const url = new URL(window.location.href);
       url.searchParams.set('room', code);
       window.history.replaceState({}, '', url.toString());
@@ -50,5 +50,5 @@ export function getOrCreateRoomCode(role) {
 }
 
 export function tankPeerId(room) {
-  return `neon-aviary-v1-${sanitizeRoomCode(room)}`;
+  return `aviary-v1-${sanitizeRoomCode(room)}`;
 }

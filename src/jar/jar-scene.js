@@ -1,4 +1,4 @@
-// Three.js 3D 霓虹堅果種子罐舞台（暖金樹冠光環＋玻璃罐＋UnrealBloom）
+// Three.js 3D 流光堅果種子罐舞台（暖金樹冠光環＋玻璃罐＋UnrealBloom）
 
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { JAR_CONFIG, TREAT_TYPES } from '../shared/config.js';
+import { translateText } from '../shared/i18n.js';
 
 export class TreatJarScene {
   constructor(container) {
@@ -57,6 +58,7 @@ export class TreatJarScene {
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('i18n:change', () => this.redrawLabel());
   }
 
   _buildStage() {
@@ -114,9 +116,9 @@ export class TreatJarScene {
     glassMesh.renderOrder = 3;
     this.jarGroup.add(glassMesh);
 
-    this.neonRingMat = new THREE.MeshBasicMaterial({ color: this.currentTreat.hex });
+    this.glowRingMat = new THREE.MeshBasicMaterial({ color: this.currentTreat.hex });
     for (const [r, y, tube] of [[0.51, 0.96, 0.022], [0.85, 0.54, 0.015], [0.82, -1.07, 0.022]]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 48), this.neonRingMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 48), this.glowRingMat);
       ring.rotation.x = Math.PI / 2;
       ring.position.y = y;
       this.jarGroup.add(ring);
@@ -133,7 +135,7 @@ export class TreatJarScene {
     lidCap.position.set(0.50, 0.06, 0);
     this.lidPivot.add(lidCap);
 
-    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.018, 10, 40), this.neonRingMat);
+    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.018, 10, 40), this.glowRingMat);
     lidRim.rotation.x = Math.PI / 2;
     lidRim.position.set(0.50, 0.12, 0);
     this.lidPivot.add(lidRim);
@@ -180,24 +182,24 @@ export class TreatJarScene {
     c.textBaseline = 'middle';
     c.shadowColor = accent;
     c.shadowBlur = 16;
-    c.fillText(this.currentTreat.shortName, w / 2, 92);
+    c.fillText(translateText(this.currentTreat.shortName), w / 2, 92);
 
     c.shadowBlur = 8;
     c.fillStyle = '#e8fff2';
     c.font = '600 26px "PingFang TC", "Noto Sans TC", sans-serif';
-    c.fillText(this.labelStatus, w / 2, 162);
+    c.fillText(translateText(this.labelStatus), w / 2, 162);
 
     c.shadowBlur = 0;
     c.fillStyle = 'rgba(210, 250, 226, 0.86)';
     c.font = '500 22px "PingFang TC", "Noto Sans TC", sans-serif';
-    c.fillText(this.labelSub, w / 2, 204);
+    c.fillText(translateText(this.labelSub), w / 2, 204);
 
     this.labelTex.needsUpdate = true;
   }
 
   setTreatType(treat) {
     this.currentTreat = treat;
-    this.neonRingMat.color.setHex(treat.hex);
+    this.glowRingMat.color.setHex(treat.hex);
     this.treatMat.color.setHex(treat.hex);
     this.treatMat.emissive.setHex(treat.emissive);
     this.rimLight.color.setHex(treat.hex);

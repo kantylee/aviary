@@ -1,7 +1,7 @@
-// 雙層發光霓虹線稿繪圖工具（專為 neon-aviary 打造）
-// 外層柔和霓虹光暈 + 內層高亮度核心線，支援自訂核心色、光暈色、線寬與發光半徑
+// 雙層發光發光線稿繪圖工具（專為 aviary 打造）
+// 外層柔和流光光暈 + 內層高亮度核心線，支援自訂核心色、光暈色、線寬與發光半徑
 
-export function neonStroke(ctx, core, glow, lineWidth = 1.8, blur = 10, drawPath) {
+export function glowStroke(ctx, core, glow, lineWidth = 1.8, blur = 10, drawPath) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -31,20 +31,20 @@ export function neonStroke(ctx, core, glow, lineWidth = 1.8, blur = 10, drawPath
   ctx.restore();
 }
 
-export function neonLine(ctx, x1, y1, x2, y2, core, glow, lineWidth = 1.6, blur = 8) {
-  neonStroke(ctx, core, glow, lineWidth, blur, (c) => {
+export function glowLine(ctx, x1, y1, x2, y2, core, glow, lineWidth = 1.6, blur = 8) {
+  glowStroke(ctx, core, glow, lineWidth, blur, (c) => {
     c.moveTo(x1, y1);
     c.lineTo(x2, y2);
   });
 }
 
-export function neonCircle(ctx, x, y, r, core, glow, lineWidth = 1.6, blur = 8) {
-  neonStroke(ctx, core, glow, lineWidth, blur, (c) => {
+export function glowCircle(ctx, x, y, r, core, glow, lineWidth = 1.6, blur = 8) {
+  glowStroke(ctx, core, glow, lineWidth, blur, (c) => {
     c.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
   });
 }
 
-export function neonDot(ctx, x, y, r = 2.2, core = '#ffffff', glow = '#ffe073', blur = 8) {
+export function glowDot(ctx, x, y, r = 2.2, core = '#ffffff', glow = '#ffe073', blur = 8) {
   ctx.save();
   const baseAlpha = ctx.globalAlpha;
 

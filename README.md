@@ -1,14 +1,14 @@
-# 霓虹鸚鵡鳥舍 Neon Aviary（跨屏互動網頁版）
+# 鸚鵡鳥舍 Aviary（跨屏互動網頁版）
 
-延續姊妹專案 [neon-aquarium](https://github.com/kantylee/neon-aquarium) 與 [neon-terrarium](https://github.com/kantylee/neon-terrarium) 的零硬體跨屏互動體驗，專為鸚鵡行為學全新打造的獨立專案！
+延續姊妹專案 [aquarium](https://github.com/kantylee/aquarium) 與 [terrarium](https://github.com/kantylee/terrarium) 的零硬體跨屏互動體驗，專為鸚鵡行為學全新打造的獨立專案！
 
-- **⚡ Cloudflare Workers 正式版（推薦）**：https://neon-aviary.kantylee.workers.dev/
-- **🌐 GitHub Pages 純靜態 P2P 版**：https://kantylee.github.io/neon-aviary/
-- **📱 手機 3D 養鳥道具箱**：https://neon-aviary.kantylee.workers.dev/jar
+- **⚡ Cloudflare Workers 正式版（推薦）**：https://aviary.kantylee.workers.dev/
+- **🌐 GitHub Pages 純靜態 P2P 版**：https://kantylee.github.io/aviary/
+- **📱 手機 3D 養鳥道具箱**：https://aviary.kantylee.workers.dev/jar
 
 ## 核心亮點
 
-- **9 種原創霓虹線稿鸚鵡（真實習性還原）**：
+- **9 種原創發光線稿鸚鵡（真實習性還原）**：
   - **玄鳳鸚鵡（Cockatiel）**：可動高羽冠＋經典橘紅腮紅，會吹雙音口哨跟住節拍點頭唱歌
   - **和尚鸚鵡（Quaker）**：翠綠羽翼＋銀灰絨胸，興奮時會經典撒嬌發抖（Quaking）
   - **凱克鸚鵡（Caique）**：雪白肚＋金橘小短褲，鳥界小丑！會原地「袋鼠連環彈跳」與倒掛盪鞦韆
@@ -24,7 +24,7 @@
 - **4 大真實養鳥互動（電腦＋手機 3D 道具箱）**：
   - `🌰 3D 堅果種子罐`：5 款天然零食（**帶殼葵花籽、金黃小米穗、鮮果切塊、帶殼核桃、甜玉米粒**），支援咔嚓嗑殼迸碎殼與單腳抓核桃
   - `🔔 逗鳥銅鈴 & BPM 節拍派對`：連按或搖晃手機偵測節拍速度，全場開冠毛同步蹦迪！
-  - `🪶 撓頭摸摸（Scritches）`：滑鼠輕掃鳥頭或使用手機撓頭板，讓鸚鵡瞇眼蓬成超圓「霓虹毛球（Borb）」
+  - `🪶 撓頭摸摸（Scritches）`：滑鼠輕掃鳥頭或使用手機撓頭板，讓鸚鵡瞇眼蓬成超圓「發光毛球（Borb）」
   - `💦 細霧花灑`：噴出細霧誘發鳥兒原地張翼抖水洗澎澎
 
 ## 本機開發

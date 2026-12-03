@@ -1,7 +1,8 @@
-// 霓虹鸚鵡鳥舍主程式（寬屏 1:1 全景樹冠／澳洲晨曦、9 種真實習性鸚鵡、
+// 鸚鵡鳥舍主程式（寬屏 1:1 全景樹冠／澳洲晨曦、9 種真實習性鸚鵡、
 // 逗鳥銅鈴 BPM 節拍蹦迪、滑鼠／手機撓頭變毛球、細霧洗澎澎、3D 堅果種子罐）
 
 import { AVIARY_CONFIG, TREAT_TYPES, TREAT_TYPE_ORDER } from '../shared/config.js';
+import { initI18n } from '../shared/i18n.js';
 import { AviaryLink } from '../shared/link.js';
 import { MSG_TYPE, generateRoomCode, getOrCreateRoomCode } from '../shared/protocol.js';
 import { renderQRToCanvas } from '../shared/qrcode.js';
@@ -221,7 +222,7 @@ btnMist.addEventListener('click', () => {
   habitat.sprayMist(0.25 + Math.random() * 0.5, 1.0);
   flock.onMistSprayed();
   audio.playMist();
-  showToast('💦 噴出細緻霓虹水霧！小太陽與同伴開始洗澎澎');
+  showToast('💦 噴出細緻微光水霧！小太陽與同伴開始洗澎澎');
 });
 
 btnTreatType.addEventListener('click', () => {
@@ -462,7 +463,7 @@ btnCopyUrl.addEventListener('click', async () => {
 btnNewRoom.addEventListener('click', () => {
   roomCode = generateRoomCode(4);
   try {
-    sessionStorage.setItem('neon-aviary-room', roomCode);
+    sessionStorage.setItem('aviary-room', roomCode);
     const url = new URL(window.location.href);
     url.searchParams.set('room', roomCode);
     window.history.replaceState({}, '', url.toString());
@@ -600,3 +601,5 @@ function tick(now) {
 }
 
 requestAnimationFrame(tick);
+
+initI18n();

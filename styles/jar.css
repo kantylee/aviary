@@ -138,3 +138,16 @@ body.embedded .sensor-btn { display: none; }
 }
 .pill.active { border-color: #ffe073; background: rgba(255, 224, 115, 0.2); color: #fff8d6; }
 .tool-btn.active { border-color: #5effa0; background: rgba(94, 255, 160, 0.2); color: #ffffff; box-shadow: 0 0 12px rgba(94, 255, 160, 0.28); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-btn {
+  width: 70px;
+  text-align: center;
+  white-space: nowrap;
+  padding: 7px 8px;
+}
+body.embedded .lang-btn { display: none; }
