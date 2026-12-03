@@ -16,7 +16,7 @@ const EXACT_MAP = {
   '☀️ 日間': '☀️ Day',
   '🌙 夜間眠木': '🌙 Night',
   '寬屏全景': 'Widescreen',
-  'M5 模擬': 'M5 Sim',
+  '迷你畫框': 'Mini Frame',
   '全息鏡像': 'Holo Mirror',
   '🔔 搖鈴節拍': '🔔 Ring Bell',
   '💦 細霧洗澎澎': '💦 Bath Mist',

@@ -3,8 +3,8 @@
 export const AVIARY_CONFIG = {
   refWidth: 640,
   refHeight: 480,
-  m5Width: 320,
-  m5Height: 240,
+  miniWidth: 320,
+  miniHeight: 240,
   roofY: 22,
   floorHeight: 46,
 };

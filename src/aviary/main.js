@@ -194,7 +194,7 @@ modeButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     viewMode = btn.dataset.mode;
     modeButtons.forEach((b) => b.classList.toggle('active', b === btn));
-    stageWrap.classList.remove('mode-wide', 'mode-m5', 'mode-holo');
+    stageWrap.classList.remove('mode-wide', 'mode-mini', 'mode-holo');
     stageWrap.classList.add(`mode-${viewMode}`);
     resizeCanvas();
   });
@@ -531,10 +531,10 @@ canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
 let renderScale = 1;
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (viewMode === 'm5') {
-    canvas.width = AVIARY_CONFIG.m5Width;
-    canvas.height = AVIARY_CONFIG.m5Height;
-    renderScale = AVIARY_CONFIG.m5Width / AVIARY_CONFIG.refWidth;
+  if (viewMode === 'mini') {
+    canvas.width = AVIARY_CONFIG.miniWidth;
+    canvas.height = AVIARY_CONFIG.miniHeight;
+    renderScale = AVIARY_CONFIG.miniWidth / AVIARY_CONFIG.refWidth;
     habitat.resize(AVIARY_CONFIG.refWidth, AVIARY_CONFIG.refHeight);
   } else {
     const rect = canvas.getBoundingClientRect();
