@@ -1,27 +1,29 @@
-// 雙層發光霓虹線稿繪圖工具
-// 設計思路對應 m5-aquarium 的 neon.h / line_art：先畫暗光暈外框，再疊亮核心線條
+// 雙層發光霓虹線稿繪圖工具（專為 neon-aviary 打造）
+// 外層柔和霓虹光暈 + 內層高亮度核心線，支援自訂核心色、光暈色、線寬與發光半徑
 
-export function neonStroke(ctx, palette, drawPath, width = 1.8, alpha = 1.0) {
+export function neonStroke(ctx, core, glow, lineWidth = 1.8, blur = 10, drawPath) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
+  const baseAlpha = ctx.globalAlpha;
+
   // 外層暗色光暈
-  ctx.globalAlpha = alpha * 0.65;
-  ctx.strokeStyle = palette.glow;
-  ctx.lineWidth = width * 2.8;
-  ctx.shadowColor = palette.core;
-  ctx.shadowBlur = width * 5.5;
+  ctx.globalAlpha = baseAlpha * 0.62;
+  ctx.strokeStyle = glow || core;
+  ctx.lineWidth = lineWidth * 2.5;
+  ctx.shadowColor = glow || core;
+  ctx.shadowBlur = blur;
   ctx.beginPath();
   drawPath(ctx);
   ctx.stroke();
 
   // 內層高亮度核心線
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = palette.core;
-  ctx.lineWidth = width;
-  ctx.shadowColor = palette.core;
-  ctx.shadowBlur = width * 2.2;
+  ctx.globalAlpha = baseAlpha;
+  ctx.strokeStyle = core;
+  ctx.lineWidth = lineWidth;
+  ctx.shadowColor = core;
+  ctx.shadowBlur = blur * 0.45;
   ctx.beginPath();
   drawPath(ctx);
   ctx.stroke();
@@ -29,45 +31,38 @@ export function neonStroke(ctx, palette, drawPath, width = 1.8, alpha = 1.0) {
   ctx.restore();
 }
 
-export function neonLine(ctx, palette, x1, y1, x2, y2, width = 1.6, alpha = 1.0) {
-  neonStroke(ctx, palette, (c) => {
+export function neonLine(ctx, x1, y1, x2, y2, core, glow, lineWidth = 1.6, blur = 8) {
+  neonStroke(ctx, core, glow, lineWidth, blur, (c) => {
     c.moveTo(x1, y1);
     c.lineTo(x2, y2);
-  }, width, alpha);
+  });
 }
 
-export function neonCircle(ctx, palette, x, y, r, width = 1.6, alpha = 1.0) {
-  neonStroke(ctx, palette, (c) => {
+export function neonCircle(ctx, x, y, r, core, glow, lineWidth = 1.6, blur = 8) {
+  neonStroke(ctx, core, glow, lineWidth, blur, (c) => {
     c.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
-  }, width, alpha);
+  });
 }
 
-export function neonDot(ctx, palette, x, y, r = 2.2, alpha = 1.0) {
+export function neonDot(ctx, x, y, r = 2.2, core = '#ffffff', glow = '#ffe073', blur = 8) {
   ctx.save();
-  ctx.globalAlpha = alpha * 0.55;
-  ctx.fillStyle = palette.glow;
-  ctx.shadowColor = palette.core;
-  ctx.shadowBlur = r * 4.5;
+  const baseAlpha = ctx.globalAlpha;
+
+  ctx.globalAlpha = baseAlpha * 0.55;
+  ctx.fillStyle = glow || core;
+  ctx.shadowColor = glow || core;
+  ctx.shadowBlur = blur;
   ctx.beginPath();
-  ctx.arc(x, y, r * 1.7, 0, Math.PI * 2);
+  ctx.arc(x, y, Math.max(0.5, r * 1.6), 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = palette.core;
-  ctx.shadowBlur = r * 2;
+  ctx.globalAlpha = baseAlpha;
+  ctx.fillStyle = core;
+  ctx.shadowColor = core;
+  ctx.shadowBlur = blur * 0.45;
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.arc(x, y, Math.max(0.4, r), 0, Math.PI * 2);
   ctx.fill();
+
   ctx.restore();
-}
-
-export function neonPoly(ctx, palette, pts, closed = true, width = 1.6, alpha = 1.0) {
-  if (!pts || pts.length < 2) return;
-  neonStroke(ctx, palette, (c) => {
-    c.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) {
-      c.lineTo(pts[i][0], pts[i][1]);
-    }
-    if (closed) c.closePath();
-  }, width, alpha);
 }
