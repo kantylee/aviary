@@ -176,8 +176,9 @@ export class AviaryHabitat {
 
   // 搖響逗鳥銅鈴 & 觸發節拍派對
   ringBell(bpm = null, intensity = 1.0) {
-    const dir = this.bell.angVel >= 0 ? 1 : -1;
-    this.bell.angVel += dir * (4.5 + intensity * 3.5);
+    const pushDir = this.bell.angle >= 0 ? -1 : 1;
+    const kick = (3.4 + Math.min(1.5, intensity) * 2.2) * pushDir;
+    this.bell.angVel = Math.max(-6.8, Math.min(6.8, this.bell.angVel * 0.45 + kick));
     this.bell.glow = 1.0;
 
     const bx = this.bell.x + Math.sin(this.bell.angle) * this.bell.ropeLen;
@@ -271,22 +272,30 @@ export class AviaryHabitat {
     const targetNight = this.isNight ? 1 : 0;
     this.nightMix += (targetNight - this.nightMix) * Math.min(1, dt * 3.0);
 
-    // 單擺鞦韆物理
+    // 單擺鞦韆物理（限制最大擺角，避免翻轉）
     const s = this.swing;
     const gOverL = 13.5;
     const acc = -gOverL * Math.sin(s.angle) - 0.42 * s.angVel;
     s.angVel += acc * dt;
     s.angle += s.angVel * dt;
+    if (s.angle > 0.85) { s.angle = 0.85; s.angVel *= -0.35; }
+    else if (s.angle < -0.85) { s.angle = -0.85; s.angVel *= -0.35; }
     // 微小自然呼吸微擺
     if (Math.abs(s.angVel) < 0.02 && Math.abs(s.angle) < 0.02) {
       s.angVel += Math.sin(timeSec * 0.9) * 0.012 * dt;
     }
 
-    // 逗鳥銅鈴物理
+    // 逗鳥銅鈴物理（線性回正彈簧＋角度上限，狂點再多次都能穩穩回正！）
     const b = this.bell;
-    const bAcc = -28 * Math.sin(b.angle) - 2.6 * b.angVel;
-    b.angVel += bAcc * dt;
+    const bAcc = -32 * b.angle - 3.4 * b.angVel;
+    b.angVel = Math.max(-7.5, Math.min(7.5, b.angVel + bAcc * dt));
     b.angle += b.angVel * dt;
+    if (b.angle > 0.95) { b.angle = 0.95; b.angVel *= -0.4; }
+    else if (b.angle < -0.95) { b.angle = -0.95; b.angVel *= -0.4; }
+    if (Math.abs(b.angle) < 0.002 && Math.abs(b.angVel) < 0.005) {
+      b.angle = 0;
+      b.angVel = 0;
+    }
     b.glow = Math.max(0, b.glow - dt * 1.4);
 
     // 派對節拍推進
@@ -541,7 +550,8 @@ export class AviaryHabitat {
 
     ctx.save();
     ctx.translate(bx, by);
-    ctx.rotate(-b.angle * 1.15);
+    const inertiaLag = Math.max(-0.22, Math.min(0.22, -b.angVel * 0.035));
+    ctx.rotate(-b.angle + inertiaLag);
     const glow = 10 + b.glow * 18;
     const core = b.glow > 0.2 ? '#fff8b8' : '#ffd54f';
     glowStroke(ctx, core, '#ff9800', 2.0, glow, () => {
@@ -551,7 +561,8 @@ export class AviaryHabitat {
       ctx.closePath();
     });
     // 鈴舌
-    glowDot(ctx, Math.sin(b.angle * 2) * 3, 16, 2.8, '#fff7cc', '#ffae00', 8);
+    const clapperX = Math.max(-4.5, Math.min(4.5, Math.sin(b.angle * 2) * 3.5));
+    glowDot(ctx, clapperX, 16, 2.8, '#fff7cc', '#ffae00', 8);
     ctx.restore();
   }
 
