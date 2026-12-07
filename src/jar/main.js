@@ -3,6 +3,7 @@
 
 import { JAR_CONFIG, TREAT_TYPES } from '../shared/config.js';
 import { initI18n } from '../shared/i18n.js';
+import { JarAudioEngine } from '../shared/jar-audio.js';
 import { AviaryLink } from '../shared/link.js';
 import { MSG_TYPE, getOrCreateRoomCode, sanitizeRoomCode } from '../shared/protocol.js';
 import { TreatJarPhysics } from './jar-physics.js';
@@ -43,6 +44,44 @@ if (!isEmbedded && !roomCode) roomJoinBar.classList.add('visible');
 const link = new AviaryLink('jar', { room: roomCode, embedded: isEmbedded });
 const physics = new TreatJarPhysics();
 const scene = new TreatJarScene(stageEl);
+
+const jarAudio = new JarAudioEngine({
+  enabled: !isEmbedded,
+  defaultThrottleMs: 80,
+  recipes: {
+    bell: (s) => {
+      const bpm = Number(s.bpm || 120);
+      const base = 1318.5 + Math.min(280, Math.max(-120, (bpm - 110) * 2.5));
+      return {
+        throttleMs: 45,
+        layers: [
+          { type: 'tone', wave: 'sine', freq: base, freqEnd: base * 0.98, duration: 0.24, gain: 0.11, attack: 0.003, jitter: 0.02 },
+          { type: 'tone', wave: 'sine', freq: base * 2, freqEnd: base * 1.96, duration: 0.16, gain: 0.045, attack: 0.003, jitter: 0.02 },
+        ],
+      };
+    },
+    scritch: (s) => ({
+      throttleMs: 80,
+      layers: [
+        { type: 'noise', filter: 'bandpass', freq: 1800 + (s.xNorm ?? 0.5) * 900, q: 1.8, duration: 0.055, gain: 0.045 },
+      ],
+    }),
+    chirp: {
+      throttleMs: 80,
+      layers: [
+        { type: 'tone', wave: 'sine', freq: 1550, freqEnd: 2350, duration: 0.07, gain: 0.075, attack: 0.005, jitter: 0.06 },
+        { type: 'tone', wave: 'sine', freq: 2100, freqEnd: 1750, duration: 0.065, delay: 0.06, gain: 0.06, attack: 0.005 },
+      ],
+    },
+    borb: {
+      throttleMs: 80,
+      layers: [
+        { type: 'tone', wave: 'triangle', freq: 320, freqEnd: 480, duration: 0.14, gain: 0.075, attack: 0.015 },
+      ],
+    },
+  },
+});
+jarAudio.bindToggleButton(document.getElementById('btn-jar-sound'));
 
 let currentTreatId = 'sunflower';
 let currentTool = 'jar'; // 'jar' | 'bell' | 'scritch' | 'mist'
@@ -85,6 +124,7 @@ function triggerPhoneBell(intensity = 1.0) {
   bellBtn.classList.add('pulse');
   setTimeout(() => bellBtn.classList.remove('pulse'), 140);
   if (navigator.vibrate) navigator.vibrate(18);
+  jarAudio.play('bell', { bpm, intensity });
   bpmPill.textContent = bpm ? `🪩 節拍：${bpm} BPM（全場蹦迪中！）` : '🔔 叮噹！繼續連拍或搖晃偵測 BPM';
 }
 
@@ -134,6 +174,7 @@ treatButtons.forEach((btn) => {
     const gScale = id === 'walnut' ? 1.42 : (id === 'fruit' ? 1.15 : (id === 'millet' ? 0.85 : 1.0));
     physics.setGrainScale(gScale);
     physics.resetFull();
+    jarAudio.play('uiTap');
   });
 });
 
@@ -144,6 +185,7 @@ function setTool(tool) {
   bellOverlay.classList.toggle('active', tool === 'bell');
   scritchOverlay.classList.toggle('active', tool === 'scritch');
   mistOverlay.classList.toggle('active', tool === 'mist');
+  jarAudio.play('uiTap');
 }
 toolButtons.forEach((btn) => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
 
@@ -165,6 +207,7 @@ function sendScritch(ev, active) {
   if (!active || now - lastScritchSent > 35) {
     lastScritchSent = now;
     link.send(MSG_TYPE.SCRITCH, { xNorm, yNorm, active }, 'tank');
+    if (active) jarAudio.play('scritch', { xNorm, yNorm });
   }
 }
 scritchPad.addEventListener('pointerdown', (ev) => {
@@ -182,6 +225,7 @@ mistBtn.addEventListener('pointerdown', () => {
   mistBtn.classList.add('pulse');
   setTimeout(() => mistBtn.classList.remove('pulse'), 180);
   if (navigator.vibrate) navigator.vibrate([12, 20, 12]);
+  jarAudio.play('mist');
   showFeedback('💦 噴出細霧花灑！鳥兒開始洗澎澎');
 });
 
@@ -196,15 +240,18 @@ function showFeedback(text) {
 
 link.on(MSG_TYPE.CHIRP, (data) => {
   if (navigator.vibrate) navigator.vibrate(12);
+  jarAudio.play('chirp');
   showFeedback(`🦜 ${data.species || '鸚鵡'}${data.action || '很開心！'}`);
 });
 
 link.on(MSG_TYPE.BORB, (data) => {
   if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
+  jarAudio.play('borb');
   showFeedback(`🪶 ${data.species}被撓成一粒超圓毛球！`);
 });
 
 link.on(MSG_TYPE.PARTY, (data) => {
+  jarAudio.play('celebrate');
   showFeedback(`🪩 ${data.dancers} 隻鸚鵡跟住 ${data.bpm} BPM 蹦迪中！`);
 });
 
@@ -229,7 +276,14 @@ function loop(now) {
 
   const tiltDeg = currentTool === 'jar' ? tiltInput.update(dt) : 0;
   const poured = physics.step(dt, tiltDeg);
-  if (poured > 0) pendingPourCount += poured;
+  if (poured > 0) {
+    pendingPourCount += poured;
+    jarAudio.play('pour', {
+      tiltDeg,
+      fillRatio: physics.fillRatio,
+      pitchScale: currentTreatId === 'walnut' ? 0.8 : (currentTreatId === 'millet' ? 1.18 : 1.0),
+    });
+  }
 
   if (pendingPourCount > 0 && now - lastSendTime >= JAR_CONFIG.sendIntervalMs) {
     const batch = pendingPourCount;

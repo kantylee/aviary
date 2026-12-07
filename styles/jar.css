@@ -39,6 +39,12 @@ html, body {
   color: #fff6cf; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px; cursor: pointer;
 }
 .sensor-btn.active { border-color: #5effa0; box-shadow: 0 0 12px rgba(94, 255, 160, 0.35); }
+.sound-btn {
+  border: 1px solid rgba(255, 224, 115, 0.45); background: rgba(10, 30, 22, 0.85);
+  color: #fff6cf; font-size: 13px; font-weight: 700; min-width: 34px; padding: 6px 9px;
+  border-radius: 999px; cursor: pointer; text-align: center; transition: opacity 0.15s ease;
+}
+.sound-btn.muted { opacity: 0.55; }
 body.embedded .sensor-btn { display: none; }
 
 .room-join-bar {
