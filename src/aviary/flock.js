@@ -410,14 +410,15 @@ export class AviaryFlock {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     if (Math.abs(b.vx) > 8) b.facing = b.vx > 0 ? 1 : -1;
+    this.habitat.disturbAir(b.x, b.y, b.vx, b.vy, 58);
   }
 
   _onLanded(b, t) {
     if (t.kind === 'swing') {
       b.mode = 'swing';
       b.swingU = t.swingU;
-      // 降落動量給單擺鞦韆真實推力！
-      this.habitat.impulseSwing(b.facing * (0.65 + b.species.size * 0.45));
+      // 降落動量給單擺鞦韆真實推力與下沉承重感！
+      this.habitat.impulseSwing(b.facing * (0.65 + b.species.size * 0.45), 18 + b.species.size * 22);
       b.upsideDown = b.species.id === 'caique' && Math.random() < 0.45;
       b.stateTimer = 4.5 + Math.random() * 5.0;
     } else if (t.kind === 'bath') {

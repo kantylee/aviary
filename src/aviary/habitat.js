@@ -5,6 +5,7 @@
 // - 地面鮮水浴盆（洗澎澎水波）、食碗、細霧花灑、S 型緩降發光羽毛與撓頭羽毛光暈
 
 import { AVIARY_CONFIG, GLOW_PALETTE } from '../shared/config.js';
+import { VerletRope } from '../shared/verlet-rope.js';
 import { glowCircle, glowDot, glowLine, glowStroke } from './glow-draw.js';
 
 export class AviaryHabitat {
@@ -15,7 +16,7 @@ export class AviaryHabitat {
     this.isNight = false;
     this.nightMix = 0; // 平滑過渡 0=日間, 1=夜間
 
-    // 真實單擺盪鞦韆
+    // 真實單擺盪鞦韆（含 Verlet 吊繩與彈性下沉）
     this.swing = {
       anchorX: this.w * 0.5,
       anchorY: AVIARY_CONFIG.roofY + 4,
@@ -23,7 +24,12 @@ export class AviaryHabitat {
       barWidth: 78,
       angle: 0.08,
       angVel: 0,
+      sag: 0,
+      sagVel: 0,
     };
+    this.swingRopeL = null;
+    this.swingRopeR = null;
+    this.vines = [];
 
     // 頂部逗鳥銅鈴
     this.bell = {
@@ -107,6 +113,52 @@ export class AviaryHabitat {
     this.swing.anchorY = AVIARY_CONFIG.roofY + 4;
     this.swing.length = Math.min(168, Math.max(132, (fY - AVIARY_CONFIG.roofY) * 0.38));
 
+    const topL = this.swing.anchorX - this.swing.barWidth * 0.24;
+    const topR = this.swing.anchorX + this.swing.barWidth * 0.24;
+    const ropeSegLen = Math.hypot(this.swing.barWidth * 0.26, this.swing.length) / 6;
+    this.swingRopeL = new VerletRope({
+      x: topL,
+      y: this.swing.anchorY,
+      segments: 6,
+      segLen: ropeSegLen,
+      gravityY: 540,
+      damping: 0.96,
+      iterations: 6,
+    });
+    this.swingRopeR = new VerletRope({
+      x: topR,
+      y: this.swing.anchorY,
+      segments: 6,
+      segLen: ropeSegLen,
+      gravityY: 540,
+      damping: 0.96,
+      iterations: 6,
+    });
+
+    // 樹冠／尤加利自然垂藤（Verlet 物理）
+    const vineSpecs = [
+      { x: w * 0.08, segs: 8, len: 14 },
+      { x: w * 0.19, segs: 7, len: 13 },
+      { x: w * 0.82, segs: 7, len: 13 },
+      { x: w * 0.92, segs: 8, len: 14 },
+    ];
+    if (w >= 760) {
+      vineSpecs.push({ x: w * 0.37, segs: 6, len: 12 });
+    }
+    this.vines = vineSpecs.map((v, idx) => ({
+      phase: idx * 1.4,
+      rope: new VerletRope({
+        x: v.x,
+        y: AVIARY_CONFIG.roofY + 4,
+        segments: v.segs,
+        segLen: v.len,
+        gravityY: 520,
+        damping: 0.975,
+        stiffness: 0.012,
+        iterations: 5,
+      }),
+    }));
+
     this.bell.x = w * 0.73;
     this.bell.anchorY = AVIARY_CONFIG.roofY + 4;
 
@@ -159,7 +211,7 @@ export class AviaryHabitat {
   getSwingPoint(offsetU = 0) {
     const s = this.swing;
     const cx = s.anchorX + Math.sin(s.angle) * s.length;
-    const cy = s.anchorY + Math.cos(s.angle) * s.length;
+    const cy = s.anchorY + Math.cos(s.angle) * s.length + (s.sag || 0);
     const half = s.barWidth * 0.5 * Math.max(-0.8, Math.min(0.8, offsetU));
     return {
       x: cx + Math.cos(s.angle) * half,
@@ -170,8 +222,20 @@ export class AviaryHabitat {
     };
   }
 
-  impulseSwing(deltaVel) {
+  impulseSwing(deltaVel, weightPush = 0) {
     this.swing.angVel = Math.max(-3.6, Math.min(3.6, this.swing.angVel + deltaVel));
+    const push = weightPush || Math.abs(deltaVel) * 14;
+    this.swing.sagVel = Math.max(-90, Math.min(90, (this.swing.sagVel || 0) + push));
+  }
+
+  disturbAir(x, y, vx = 0, vy = 0, radius = 64) {
+    const fx = Math.max(-2.2, Math.min(2.2, vx * 0.008));
+    const fy = Math.max(-2.2, Math.min(2.2, vy * 0.008));
+    for (const v of this.vines) {
+      v.rope.applyImpulse(x, y, radius, fx, fy);
+    }
+    if (this.swingRopeL) this.swingRopeL.applyImpulse(x, y, radius, fx * 0.5, fy * 0.5);
+    if (this.swingRopeR) this.swingRopeR.applyImpulse(x, y, radius, fx * 0.5, fy * 0.5);
   }
 
   // 搖響逗鳥銅鈴 & 觸發節拍派對
@@ -185,6 +249,7 @@ export class AviaryHabitat {
     const by = this.bell.anchorY + Math.cos(this.bell.angle) * this.bell.ropeLen + 14;
     this.bellWaves.push({ x: bx, y: by, r: 8, maxR: 150 + intensity * 70, alpha: 0.95 });
     this.spawnFloatingIcon(bx + (Math.random() - 0.5) * 26, by + 10, Math.random() < 0.5 ? '♪' : '♫', '#ffe566');
+    this.disturbAir(bx, by, pushDir * 120, 30, 140);
 
     if (bpm && bpm >= 65 && bpm <= 190) {
       this.partyBpm = bpm;
@@ -209,6 +274,7 @@ export class AviaryHabitat {
       });
     }
     this.mistTimer = Math.min(8.0, this.mistTimer + 3.2);
+    this.disturbAir(cx, AVIARY_CONFIG.roofY + 55, (Math.random() - 0.5) * 90, 110 * strength, 150);
   }
 
   addBathSplash(x, y) {
@@ -283,6 +349,31 @@ export class AviaryHabitat {
     // 微小自然呼吸微擺
     if (Math.abs(s.angVel) < 0.02 && Math.abs(s.angle) < 0.02) {
       s.angVel += Math.sin(timeSec * 0.9) * 0.012 * dt;
+    }
+
+    // 鞦韆垂直承重彈性下沉與回彈
+    const sagAcc = -95 * s.sag - 8.5 * s.sagVel;
+    s.sagVel += sagAcc * dt;
+    s.sag = Math.max(-8, Math.min(14, s.sag + s.sagVel * dt));
+
+    // 更新 Verlet 鞦韆雙吊繩
+    if (this.swingRopeL && this.swingRopeR) {
+      const leftPt = this.getSwingPoint(-1.0);
+      const rightPt = this.getSwingPoint(1.0);
+      const topL = s.anchorX - s.barWidth * 0.24;
+      const topR = s.anchorX + s.barWidth * 0.24;
+      this.swingRopeL.setAnchor(topL, s.anchorY);
+      this.swingRopeR.setAnchor(topR, s.anchorY);
+      this.swingRopeL.pinEnd(leftPt.x, leftPt.y + 3);
+      this.swingRopeR.pinEnd(rightPt.x, rightPt.y + 3);
+      this.swingRopeL.step(dt);
+      this.swingRopeR.step(dt);
+    }
+
+    // 更新 Verlet 樹冠垂藤
+    for (const v of this.vines) {
+      v.rope.applyWaveForce(timeSec, 11, 1.35, v.phase);
+      v.rope.step(dt);
     }
 
     // 逗鳥銅鈴物理（線性回正彈簧＋角度上限，狂點再多次都能穩穩回正！）
@@ -498,6 +589,45 @@ export class AviaryHabitat {
       ctx.restore();
     }
 
+    // 繪製 Verlet 物理樹冠垂藤
+    const vineCore = isOutback ? '#e8a64c' : '#4ce890';
+    const vineGlow = isOutback ? '#8f4d14' : '#0b6633';
+    for (const v of this.vines) {
+      const pts = v.rope.points;
+      if (!pts || pts.length < 2) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.72 * (1 - this.nightMix * 0.35);
+      glowStroke(ctx, vineCore, vineGlow, 1.5, 7, () => {
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+          const my = (pts[i].y + pts[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+      });
+      for (let i = 2; i < pts.length; i += 2) {
+        const p = pts[i];
+        const prev = pts[i - 1];
+        const ang = Math.atan2(p.y - prev.y, p.x - prev.x);
+        const side = i % 4 === 0 ? 1 : -1;
+        const leafAng = ang + side * 0.65;
+        const tipX = p.x + Math.cos(leafAng) * 11;
+        const tipY = p.y + Math.sin(leafAng) * 11;
+        glowStroke(ctx, vineCore, vineGlow, 1.1, 5, () => {
+          ctx.moveTo(p.x, p.y);
+          ctx.quadraticCurveTo(
+            p.x + Math.cos(leafAng - side * 0.3) * 6,
+            p.y + Math.sin(leafAng - side * 0.3) * 6,
+            tipX,
+            tipY
+          );
+        });
+      }
+      ctx.restore();
+    }
+
     // 繪製真實單擺物理盪鞦韆
     this._drawSwing(ctx);
 
@@ -521,21 +651,36 @@ export class AviaryHabitat {
     const topL = s.anchorX - s.barWidth * 0.24;
     const topR = s.anchorX + s.barWidth * 0.24;
 
-    // 兩根金屬細鏈／麻繩
-    glowLine(ctx, topL, s.anchorY, leftPt.x, leftPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
-    glowLine(ctx, topR, s.anchorY, rightPt.x, rightPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
+    // 兩根 Verlet 彈性吊繩（隨擺動自然甩出慣性弧線）
+    if (this.swingRopeL && this.swingRopeR) {
+      const drawRope = (pts) => {
+        glowStroke(ctx, '#ffe999', '#a67c00', 1.5, 6, () => {
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+            const my = (pts[i].y + pts[i + 1].y) * 0.5;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+        });
+      };
+      drawRope(this.swingRopeL.points);
+      drawRope(this.swingRopeR.points);
+    } else {
+      glowLine(ctx, topL, s.anchorY, leftPt.x, leftPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
+      glowLine(ctx, topR, s.anchorY, rightPt.x, rightPt.y + 3, '#ffe999', '#a67c00', 1.5, 6);
+    }
 
     // 頂部掛環
     glowCircle(ctx, topL, s.anchorY + 2, 3, '#ffe27a', '#ffae00', 1.4, 6);
     glowCircle(ctx, topR, s.anchorY + 2, 3, '#ffe27a', '#ffae00', 1.4, 6);
 
-    // 彩珠裝飾（掛繩兩側）
-    const midLx = (topL + leftPt.x) * 0.5;
-    const midLy = (s.anchorY + leftPt.y) * 0.5;
-    const midRx = (topR + rightPt.x) * 0.5;
-    const midRy = (s.anchorY + rightPt.y) * 0.5;
-    glowDot(ctx, midLx, midLy, 3.5, '#ff75c3', '#ff1f8f', 8);
-    glowDot(ctx, midRx, midRy, 3.5, '#66f2ff', '#00b7ff', 8);
+    // 彩珠裝飾（掛在 Verlet 繩結中段，會跟著繩索甩動）
+    const beadL = this.swingRopeL?.points[3] || { x: (topL + leftPt.x) * 0.5, y: (s.anchorY + leftPt.y) * 0.5 };
+    const beadR = this.swingRopeR?.points[3] || { x: (topR + rightPt.x) * 0.5, y: (s.anchorY + rightPt.y) * 0.5 };
+    glowDot(ctx, beadL.x, beadL.y, 3.5, '#ff75c3', '#ff1f8f', 8);
+    glowDot(ctx, beadR.x, beadR.y, 3.5, '#66f2ff', '#00b7ff', 8);
 
     // 鞦韆木橫桿
     glowLine(ctx, leftPt.x, leftPt.y + 3, rightPt.x, rightPt.y + 3, '#ffd980', '#c97b18', 5.2, 12);
