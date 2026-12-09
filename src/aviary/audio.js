@@ -28,31 +28,56 @@ export class AviaryAudio {
     }
   }
 
-  // 清脆逗鳥銅鈴（泛音疊加）
+  // 5 模態非整數泛音金屬銅鈴＋鈴舌敲擊瞬態
   playBell(intensity = 1.0) {
     if (!this.enabled) return;
     this._ensureCtx();
     if (!this.ctx) return;
 
     const t = this.ctx.currentTime;
-    const base = 1320 + Math.random() * 70;
+    const base = 1280 + Math.random() * 65;
+    const lv = Math.max(0.4, Math.min(1.5, intensity));
     const partials = [
-      { mult: 1.0, gain: 0.08 * intensity, dur: 0.55 },
-      { mult: 2.756, gain: 0.04 * intensity, dur: 0.28 },
-      { mult: 5.4, gain: 0.018 * intensity, dur: 0.14 },
+      { mult: 1.0, detune: 0, gain: 0.068 * lv, dur: 0.72 },
+      { mult: 1.003, detune: 4, gain: 0.032 * lv, dur: 0.58 },
+      { mult: 2.0, detune: -3, gain: 0.044 * lv, dur: 0.44 },
+      { mult: 2.756, detune: 0, gain: 0.038 * lv, dur: 0.30 },
+      { mult: 4.07, detune: 0, gain: 0.022 * lv, dur: 0.18 },
+      { mult: 5.404, detune: 0, gain: 0.014 * lv, dur: 0.11 },
     ];
     for (const p of partials) {
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(base * p.mult, t);
-      g.gain.setValueAtTime(p.gain, t);
-      g.gain.exponentialRampToValueAtTime(0.0008, t + p.dur);
+      osc.frequency.setValueAtTime(base * p.mult + p.detune, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(p.gain, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + p.dur);
       osc.connect(g);
       g.connect(this.ctx.destination);
       osc.start(t);
       osc.stop(t + p.dur + 0.02);
     }
+
+    // 14ms 金屬鈴舌撞擊高頻瞬態
+    const nLen = Math.max(48, Math.floor(this.ctx.sampleRate * 0.014));
+    const buf = this.ctx.createBuffer(1, nLen, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < nLen; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nLen, 3.2);
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 4600;
+    bp.Q.value = 2.4;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.04 * lv, t);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(this.ctx.destination);
+    noise.start(t);
   }
 
   // 玄鳳經典雙音口哨（啾～嗚！）
@@ -82,27 +107,57 @@ export class AviaryAudio {
     }
   }
 
-  // 虎皮／小太陽活潑啁啾
+  // 鳴管物理雙泛音＋FM 顫音鳥鳴
   playChirp(pitchScale = 1.0) {
     if (!this.enabled) return;
     this._ensureCtx();
     if (!this.ctx) return;
 
     const t = this.ctx.currentTime;
+    const f = (1600 + Math.random() * 480) * pitchScale;
+
     const osc = this.ctx.createOscillator();
+    const h2 = this.ctx.createOscillator();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
     const g = this.ctx.createGain();
-    osc.type = 'triangle';
-    const f = (1600 + Math.random() * 500) * pitchScale;
+    const h2g = this.ctx.createGain();
+
+    osc.type = 'sine';
     osc.frequency.setValueAtTime(f, t);
-    osc.frequency.exponentialRampToValueAtTime(f * 1.38, t + 0.045);
-    osc.frequency.exponentialRampToValueAtTime(f * 0.92, t + 0.095);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.42, t + 0.042);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.9, t + 0.105);
+
+    h2.type = 'sine';
+    h2.frequency.setValueAtTime(f * 2.0, t);
+    h2.frequency.exponentialRampToValueAtTime(f * 2.84, t + 0.042);
+    h2.frequency.exponentialRampToValueAtTime(f * 1.8, t + 0.105);
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(38, t);
+    lfoGain.gain.setValueAtTime(42 * pitchScale, t);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
     g.gain.setValueAtTime(0.001, t);
-    g.gain.linearRampToValueAtTime(0.045, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
+    g.gain.linearRampToValueAtTime(0.042, t + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.11);
+
+    h2g.gain.setValueAtTime(0.001, t);
+    h2g.gain.linearRampToValueAtTime(0.015, t + 0.014);
+    h2g.gain.exponentialRampToValueAtTime(0.0005, t + 0.09);
+
     osc.connect(g);
+    h2.connect(h2g);
     g.connect(this.ctx.destination);
+    h2g.connect(this.ctx.destination);
+
+    lfo.start(t);
     osc.start(t);
-    osc.stop(t + 0.11);
+    h2.start(t);
+    lfo.stop(t + 0.115);
+    osc.stop(t + 0.115);
+    h2.stop(t + 0.115);
   }
 
   // 嗑瓜子／咬裂核桃脆響
