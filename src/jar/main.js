@@ -123,7 +123,6 @@ function triggerPhoneBell(intensity = 1.0) {
   link.send(MSG_TYPE.BELL, { bpm, intensity }, 'tank');
   bellBtn.classList.add('pulse');
   setTimeout(() => bellBtn.classList.remove('pulse'), 140);
-  if (navigator.vibrate) navigator.vibrate(18);
   jarAudio.play('bell', { bpm, intensity });
   bpmPill.textContent = bpm ? `🪩 節拍：${bpm} BPM（全場蹦迪中！）` : '🔔 叮噹！繼續連拍或搖晃偵測 BPM';
 }
@@ -224,7 +223,6 @@ mistBtn.addEventListener('pointerdown', () => {
   link.send(MSG_TYPE.MIST, { xNorm: 0.25 + Math.random() * 0.5, strength: 1.0 }, 'tank');
   mistBtn.classList.add('pulse');
   setTimeout(() => mistBtn.classList.remove('pulse'), 180);
-  if (navigator.vibrate) navigator.vibrate([12, 20, 12]);
   jarAudio.play('mist');
   showFeedback('💦 噴出細霧花灑！鳥兒開始洗澎澎');
 });
@@ -239,13 +237,11 @@ function showFeedback(text) {
 }
 
 link.on(MSG_TYPE.CHIRP, (data) => {
-  if (navigator.vibrate) navigator.vibrate(12);
   jarAudio.play('chirp');
   showFeedback(`🦜 ${data.species || '鸚鵡'}${data.action || '很開心！'}`);
 });
 
 link.on(MSG_TYPE.BORB, (data) => {
-  if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
   jarAudio.play('borb');
   showFeedback(`🪶 ${data.species}被撓成一粒超圓毛球！`);
 });
